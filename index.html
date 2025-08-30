@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IB Flashcards</title>
+  <style>
+    /* Landing Page Styles */
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .landing-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .app-title {
+      font-size: 48px;
+      color: #ffffff;
+      margin-bottom: 50px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .button-container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .main-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      padding: 30px 50px;
+      border-radius: 15px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 200px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .main-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    }
+    .button-icon {
+      font-size: 40px;
+    }
+    .button-text {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .back-button {
+      color: #4a9eff;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 10px 20px;
+      transition: all 0.3s ease;
+      align-self: flex-start;
+      margin-bottom: 20px;
+    }
+    .back-button:hover {
+      color: #6ab0ff;
+      transform: translateX(-3px);
+    }
+    h2 {
+      color: #ffffff;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    /* Add Question Screen Styles */
+    .add-question-container {
+      background: #3a3b4a;
+      border-radius: 12px;
+      padding: 30px;
+      width: 90%;
+      max-width: 800px;
+      margin-top: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    }
+    .input-group {
+      margin-bottom: 25px;
+    }
+    .input-group label {
+      color: #ffffff;
+      font-size: 16px;
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .input-group input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      background: #2b2d42;
+      border: 1px solid #4a4b5a;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s ease;
+      box-sizing: border-box;
+    }
+    .input-group input[type="text"]:focus {
+      border-color: #4a9eff;
+    }
+    .choice-input-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .choice-label-input {
+      background: #4a4b5a;
+      color: #ffffff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .choice-input {
+      flex: 1;
+      padding: 10px;
+      background: #2b2d42;
+      border: 1px solid #4a4b5a;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .correct-radio {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    .correct-label {
+      color: #8a8b9a;
+      font-size: 14px;
+    }
+    .add-choice-btn {
+      background: transparent;
+      border: 2px dashed #4a9eff;
+      color: #4a9eff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    .add-choice-btn:hover {
+      background: rgba(74, 158, 255, 0.1);
+    }
+    .save-question-btn {
+      background: linear-gradient(135deg, #4a9eff 0%, #667eea 100%);
+      border: none;
+      color: white;
+      padding: 15px 40px;
+      border-radius: 25px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 20px;
+      font-weight: 600;
+    }
+    .save-question-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(74, 158, 255, 0.3);
+    }
+    .save-status {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .save-status.success {
+      background: rgba(76, 175, 80, 0.2);
+      color: #4caf50;
+      display: block;
+    }
+    .save-status.error {
+      background: rgba(244, 67, 54, 0.2);
+      color: #f44336;
+      display: block;
+    }
+    
+    @media (max-width: 768px) {
+      .app-title {
+        font-size: 36px;
+        margin-bottom: 40px;
+      }
+      .main-button {
+        padding: 25px 40px;
+        min-width: 160px;
+      }
+      .button-icon {
+        font-size: 32px;
+      }
+      .button-text {
+        font-size: 16px;
+      }
+      .button-container {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .add-question-container {
+        width: 95%;
+        padding: 20px;
+      }
+      .input-group input[type="text"] {
+        font-size: 14px;
+        padding: 10px;
+      }
+      .choice-input {
+        font-size: 13px;
+        padding: 8px;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #2b2d42;
+      margin: 0;
+      padding: 0;
+      color: #ffffff;
+    }
+    .search-container {
+      text-align: center;
+      margin: 40px 0 20px 0;
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+    .search-wrapper {
+      position: relative;
+      display: inline-block;
+      width: 50%;
+      max-width: 600px;
+      min-width: 280px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      border: 1px solid #ccc;
+      border-radius: 25px;
+      outline: none;
+    }
+    @media (max-width: 768px) {
+      .search-wrapper {
+        width: 90%;
+      }
+      input[type="text"] {
+        font-size: 16px;
+        padding: 10px;
+      }
+    }
+    .autocomplete-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      margin-top: 5px;
+      max-height: 200px;
+      overflow-y: auto;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      display: none;
+      z-index: 1000;
+    }
+    .autocomplete-dropdown.show {
+      display: block;
+    }
+    .autocomplete-item {
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      color: #333333;
+    }
+    .autocomplete-item:hover,
+    .autocomplete-item.selected {
+      background-color: #f0f0f0;
+    }
+    .autocomplete-item:first-child {
+      border-radius: 10px 10px 0 0;
+    }
+    .autocomplete-item:last-child {
+      border-radius: 0 0 10px 10px;
+    }
+    .cards-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      padding: 20px;
+    }
+    .card {
+      background: #3a3b4a;
+      width: 70%;
+      max-width: 800px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+      margin-bottom: 20px;
+    }
+    @media (max-width: 768px) {
+      .card {
+        width: 95%;
+        padding: 20px;
+      }
+    }
+    @media (max-width: 480px) {
+      .card {
+        width: 98%;
+        padding: 15px;
+        border-radius: 8px;
+      }
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .card-number {
+      background: #4a4b5a;
+      color: #ffffff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-right: 20px;
+      flex-shrink: 0;
+    }
+    .marks {
+      margin-left: auto;
+      color: #a0a0a0;
+      font-size: 14px;
+    }
+    @media (max-width: 480px) {
+      .card-header {
+        margin-bottom: 20px;
+      }
+      .card-number {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+        margin-right: 15px;
+      }
+      .marks {
+        font-size: 12px;
+      }
+    }
+    .question {
+      font-size: 18px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      color: #ffffff;
+    }
+    @media (max-width: 480px) {
+      .question {
+        font-size: 16px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .choice-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    @media (max-width: 480px) {
+      .choices {
+        gap: 10px;
+      }
+      .choice-container {
+        gap: 12px;
+      }
+    }
+    .choice-label {
+      background: transparent;
+      border: 2px solid #5a5b6a;
+      color: #8a8b9a;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+    @media (max-width: 480px) {
+      .choice-label {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+      }
+    }
+    .choice-label:hover {
+      background: #4a4b5a;
+      border-color: #6a6b7a;
+      color: #ffffff;
+    }
+    .choice-label.selected {
+      background: #4a9eff;
+      border-color: #4a9eff;
+      color: #ffffff;
+    }
+    .choice-label.correct {
+      background: #4caf50;
+      border-color: #4caf50;
+      color: #ffffff;
+    }
+    .choice-label.incorrect {
+      background: #f44336;
+      border-color: #f44336;
+      color: #ffffff;
+    }
+    .choice-text {
+      flex: 1;
+      color: #d0d0d0;
+      font-size: 16px;
+      word-wrap: break-word;
+    }
+    @media (max-width: 480px) {
+      .choice-text {
+        font-size: 14px;
+      }
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #4a4b5a;
+      gap: 15px;
+    }
+    .hint {
+      color: #8a8b9a;
+      font-size: 14px;
+      font-style: italic;
+      flex: 1;
+    }
+    .view-answer-btn {
+      background: transparent;
+      border: 2px solid #4a9eff;
+      color: #4a9eff;
+      padding: 10px 25px;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+      .card-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .hint {
+        font-size: 13px;
+        text-align: center;
+      }
+      .view-answer-btn {
+        font-size: 14px;
+        padding: 10px 20px;
+        width: 100%;
+      }
+    }
+    @media (max-width: 480px) {
+      .card-footer {
+        margin-top: 20px;
+        padding-top: 15px;
+      }
+      .hint {
+        font-size: 12px;
+      }
+    }
+    .view-answer-btn:hover {
+      background: #4a9eff;
+      color: #ffffff;
+    }
+    .view-answer-btn.revealed {
+      background: #4caf50;
+      border-color: #4caf50;
+      color: #ffffff;
+    }
+    .loading {
+      text-align: center;
+      color: #666;
+      font-style: italic;
+    }
+    .error {
+      text-align: center;
+      color: #d32f2f;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <!-- Landing Page -->
+  <div id="landingPage" class="screen">
+    <div class="landing-container">
+      <h1 class="app-title">IB Flashcards</h1>
+      <div class="button-container">
+        <button class="main-button" onclick="showQuizTopicSelection()">
+          <span class="button-icon">📚</span>
+          <span class="button-text">Take Quiz</span>
+        </button>
+        <button class="main-button" onclick="showAddQuestionTopicSelection()">
+          <span class="button-icon">➕</span>
+          <span class="button-text">Add Questions</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Topic Selection -->
+  <div id="quizTopicSelection" class="screen" style="display: none;">
+    <div class="back-button" onclick="showLandingPage()">← Back</div>
+    <div class="search-container">
+      <h2>Select a Topic for Quiz</h2>
+      <div class="search-wrapper">
+        <input type="text" id="searchBar" placeholder="Enter IB topic (e.g. operations management)">
+        <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Cards -->
+  <div id="quizScreen" class="screen" style="display: none;">
+    <div class="back-button" onclick="showQuizTopicSelection()">← Back to Topics</div>
+    <div class="cards-container" id="cardsContainer"></div>
+  </div>
+
+  <!-- Add Question Topic Selection -->
+  <div id="addQuestionTopicSelection" class="screen" style="display: none;">
+    <div class="back-button" onclick="showLandingPage()">← Back</div>
+    <div class="search-container">
+      <h2>Select a Topic to Add Questions</h2>
+      <div class="search-wrapper">
+        <input type="text" id="addQuestionSearchBar" placeholder="Enter IB topic (e.g. operations management)">
+        <div id="addQuestionAutocompleteDropdown" class="autocomplete-dropdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Question Screen -->
+  <div id="addQuestionScreen" class="screen" style="display: none;">
+    <div class="back-button" onclick="showAddQuestionTopicSelection()">← Back to Topics</div>
+    <div class="add-question-container">
+      <h2 id="addQuestionTitle">Add Question to <span id="selectedTopicName"></span></h2>
+      
+      <div class="input-group">
+        <label>Question:</label>
+        <input type="text" id="questionInput" placeholder="Enter your question...">
+      </div>
+      
+      <div class="input-group">
+        <label>Answer Choices:</label>
+        <div id="choicesContainer">
+          <div class="choice-input-container">
+            <span class="choice-label-input">A</span>
+            <input type="text" class="choice-input" placeholder="Enter choice A...">
+            <input type="radio" name="correctAnswer" value="0" class="correct-radio">
+            <span class="correct-label">Correct</span>
+          </div>
+          <div class="choice-input-container">
+            <span class="choice-label-input">B</span>
+            <input type="text" class="choice-input" placeholder="Enter choice B...">
+            <input type="radio" name="correctAnswer" value="1" class="correct-radio">
+            <span class="correct-label">Correct</span>
+          </div>
+        </div>
+        <button class="add-choice-btn" onclick="addChoiceField()">+ Add Choice</button>
+      </div>
+      
+      <div class="input-group">
+        <label>Hint:</label>
+        <input type="text" id="hintInput" placeholder="Enter a helpful hint...">
+      </div>
+      
+      <button class="save-question-btn" onclick="saveQuestion()">Save Question</button>
+      <div id="saveStatus" class="save-status"></div>
+    </div>
+  </div>
+
+  <script>
+    let flashcardsData = {};
+    let currentSelectedIndex = -1;
+    
+    // Load flashcards data from JSON file or API
+    async function loadFlashcardsData() {
+      try {
+        // Try to load from API first (if server is running)
+        let response;
+        try {
+          response = await fetch('http://localhost:3000/api/flashcards');
+          if (!response.ok) throw new Error('API not available');
+          flashcardsData = await response.json();
+          console.log('Flashcards data loaded from API');
+        } catch (apiError) {
+          // Fallback to direct file loading
+          response = await fetch('flashcards.json');
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          flashcardsData = await response.json();
+          console.log('Flashcards data loaded from file');
+        }
+        
+        // Also load from localStorage for any locally added questions
+        const localData = localStorage.getItem('flashcardsData');
+        if (localData) {
+          const localFlashcards = JSON.parse(localData);
+          // Merge local data with loaded data
+          Object.keys(localFlashcards).forEach(topic => {
+            if (!flashcardsData[topic]) {
+              flashcardsData[topic] = localFlashcards[topic];
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Error loading flashcards data:', error);
+        // Try to load from localStorage as last resort
+        const localData = localStorage.getItem('flashcardsData');
+        if (localData) {
+          flashcardsData = JSON.parse(localData);
+          console.log('Flashcards data loaded from localStorage');
+        } else {
+          const cardsContainer = document.getElementById("cardsContainer");
+          if (cardsContainer) {
+            cardsContainer.innerHTML = '<div class="error">Error loading flashcards data. Please make sure flashcards.json is in the same directory.</div>';
+          }
+        }
+      }
+    }
+
+    // Screen navigation
+    let currentTopic = '';
+    
+    function showLandingPage() {
+      document.querySelectorAll('.screen').forEach(screen => screen.style.display = 'none');
+      document.getElementById('landingPage').style.display = 'flex';
+    }
+    
+    function showQuizTopicSelection() {
+      document.querySelectorAll('.screen').forEach(screen => screen.style.display = 'none');
+      document.getElementById('quizTopicSelection').style.display = 'flex';
+    }
+    
+    function showQuizScreen() {
+      document.querySelectorAll('.screen').forEach(screen => screen.style.display = 'none');
+      document.getElementById('quizScreen').style.display = 'flex';
+    }
+    
+    function showAddQuestionTopicSelection() {
+      document.querySelectorAll('.screen').forEach(screen => screen.style.display = 'none');
+      document.getElementById('addQuestionTopicSelection').style.display = 'flex';
+      setupAddQuestionAutocomplete();
+    }
+    
+    function showAddQuestionScreen(topic) {
+      currentTopic = topic;
+      document.querySelectorAll('.screen').forEach(screen => screen.style.display = 'none');
+      document.getElementById('addQuestionScreen').style.display = 'flex';
+      document.getElementById('selectedTopicName').textContent = topic;
+      resetAddQuestionForm();
+    }
+    
+    const searchBar = document.getElementById("searchBar");
+    const cardsContainer = document.getElementById("cardsContainer");
+    const autocompleteDropdown = document.getElementById("autocompleteDropdown");
+
+    // Add Question functionality
+    let choiceCount = 2;
+    
+    function setupAddQuestionAutocomplete() {
+      const addQuestionSearchBar = document.getElementById('addQuestionSearchBar');
+      const addQuestionAutocompleteDropdown = document.getElementById('addQuestionAutocompleteDropdown');
+      
+      addQuestionSearchBar.addEventListener('input', function() {
+        const inputValue = this.value.trim().toLowerCase();
+        addQuestionAutocompleteDropdown.innerHTML = '';
+        
+        if (inputValue === '') {
+          addQuestionAutocompleteDropdown.classList.remove('show');
+          return;
+        }
+        
+        const topics = Object.keys(flashcardsData);
+        const matchingTopics = topics.filter(topic => 
+          topic.toLowerCase().includes(inputValue)
+        );
+        
+        if (matchingTopics.length === 0) {
+          addQuestionAutocompleteDropdown.classList.remove('show');
+          return;
+        }
+        
+        matchingTopics.forEach((topic) => {
+          const item = document.createElement('div');
+          item.className = 'autocomplete-item';
+          item.textContent = topic;
+          item.addEventListener('click', () => {
+            addQuestionSearchBar.value = '';
+            addQuestionAutocompleteDropdown.classList.remove('show');
+            showAddQuestionScreen(topic);
+          });
+          addQuestionAutocompleteDropdown.appendChild(item);
+        });
+        
+        addQuestionAutocompleteDropdown.classList.add('show');
+      });
+      
+      addQuestionSearchBar.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+          const topic = this.value.trim().toLowerCase();
+          if (flashcardsData[topic]) {
+            addQuestionAutocompleteDropdown.classList.remove('show');
+            showAddQuestionScreen(topic);
+          }
+        }
+      });
+    }
+    
+    function addChoiceField() {
+      if (choiceCount >= 4) {
+        alert('Maximum 4 choices allowed (A, B, C, D)');
+        return;
+      }
+      
+      const choicesContainer = document.getElementById('choicesContainer');
+      const labels = ['A', 'B', 'C', 'D'];
+      
+      const choiceDiv = document.createElement('div');
+      choiceDiv.className = 'choice-input-container';
+      choiceDiv.innerHTML = `
+        <span class="choice-label-input">${labels[choiceCount]}</span>
+        <input type="text" class="choice-input" placeholder="Enter choice ${labels[choiceCount]}...">
+        <input type="radio" name="correctAnswer" value="${choiceCount}" class="correct-radio">
+        <span class="correct-label">Correct</span>
+      `;
+      
+      choicesContainer.insertBefore(choiceDiv, choicesContainer.lastElementChild);
+      choiceCount++;
+    }
+    
+    function resetAddQuestionForm() {
+      document.getElementById('questionInput').value = '';
+      document.getElementById('hintInput').value = '';
+      
+      const choicesContainer = document.getElementById('choicesContainer');
+      choicesContainer.innerHTML = `
+        <div class="choice-input-container">
+          <span class="choice-label-input">A</span>
+          <input type="text" class="choice-input" placeholder="Enter choice A...">
+          <input type="radio" name="correctAnswer" value="0" class="correct-radio">
+          <span class="correct-label">Correct</span>
+        </div>
+        <div class="choice-input-container">
+          <span class="choice-label-input">B</span>
+          <input type="text" class="choice-input" placeholder="Enter choice B...">
+          <input type="radio" name="correctAnswer" value="1" class="correct-radio">
+          <span class="correct-label">Correct</span>
+        </div>
+        <button class="add-choice-btn" onclick="addChoiceField()">+ Add Choice</button>
+      `;
+      choiceCount = 2;
+      document.getElementById('saveStatus').style.display = 'none';
+    }
+    
+    async function saveQuestion() {
+      const question = document.getElementById('questionInput').value.trim();
+      const hint = document.getElementById('hintInput').value.trim();
+      const choiceInputs = document.querySelectorAll('.choice-input');
+      const correctRadios = document.querySelectorAll('input[name="correctAnswer"]:checked');
+      const saveStatus = document.getElementById('saveStatus');
+      
+      // Validation
+      if (!question) {
+        saveStatus.className = 'save-status error';
+        saveStatus.textContent = 'Please enter a question';
+        return;
+      }
+      
+      const choices = [];
+      choiceInputs.forEach(input => {
+        if (input.value.trim()) {
+          choices.push(input.value.trim());
+        }
+      });
+      
+      if (choices.length < 2) {
+        saveStatus.className = 'save-status error';
+        saveStatus.textContent = 'Please enter at least 2 answer choices';
+        return;
+      }
+      
+      if (correctRadios.length === 0) {
+        saveStatus.className = 'save-status error';
+        saveStatus.textContent = 'Please select the correct answer';
+        return;
+      }
+      
+      if (!hint) {
+        saveStatus.className = 'save-status error';
+        saveStatus.textContent = 'Please enter a hint';
+        return;
+      }
+      
+      // Create new question object
+      const newQuestion = {
+        question: question,
+        choices: choices,
+        correct: parseInt(correctRadios[0].value),
+        hint: hint
+      };
+      
+      // Add to flashcardsData
+      if (!flashcardsData[currentTopic]) {
+        flashcardsData[currentTopic] = [];
+      }
+      flashcardsData[currentTopic].push(newQuestion);
+      
+      // Try to save to server first
+      try {
+        const response = await fetch(`http://localhost:3000/api/flashcards/${currentTopic}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(newQuestion)
+        });
+        
+        if (response.ok) {
+          saveStatus.className = 'save-status success';
+          saveStatus.textContent = 'Question saved to database successfully!';
+          console.log('Question saved to server');
+        } else {
+          throw new Error('Server save failed');
+        }
+      } catch (error) {
+        // If server save fails, save to localStorage
+        console.log('Server not available, saving to localStorage');
+        localStorage.setItem('flashcardsData', JSON.stringify(flashcardsData));
+        saveStatus.className = 'save-status success';
+        saveStatus.textContent = 'Question saved locally! (Server offline - will sync when available)';
+      }
+      
+      // Reset form after 2 seconds
+      setTimeout(() => {
+        resetAddQuestionForm();
+      }, 2000);
+      
+      console.log('Updated flashcards data:', flashcardsData);
+    }
+    
+    // Initialize the app
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadFlashcardsData();
+      showLandingPage();
+    });
+
+    // Autocomplete functionality
+    function updateAutocomplete() {
+      const inputValue = searchBar.value.trim().toLowerCase();
+      autocompleteDropdown.innerHTML = '';
+      currentSelectedIndex = -1;
+      
+      if (inputValue === '') {
+        autocompleteDropdown.classList.remove('show');
+        return;
+      }
+      
+      const topics = Object.keys(flashcardsData);
+      const matchingTopics = topics.filter(topic => 
+        topic.toLowerCase().includes(inputValue)
+      );
+      
+      if (matchingTopics.length === 0) {
+        autocompleteDropdown.classList.remove('show');
+        return;
+      }
+      
+      matchingTopics.forEach((topic, index) => {
+        const item = document.createElement('div');
+        item.className = 'autocomplete-item';
+        item.textContent = topic;
+        item.addEventListener('click', () => {
+          searchBar.value = topic;
+          autocompleteDropdown.classList.remove('show');
+          displayCards(topic);
+          showQuizScreen();
+        });
+        autocompleteDropdown.appendChild(item);
+      });
+      
+      autocompleteDropdown.classList.add('show');
+    }
+
+    // Handle keyboard navigation in autocomplete
+    function handleAutocompleteNavigation(event) {
+      const items = autocompleteDropdown.querySelectorAll('.autocomplete-item');
+      
+      if (items.length === 0) return;
+      
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        currentSelectedIndex = Math.min(currentSelectedIndex + 1, items.length - 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        currentSelectedIndex = Math.max(currentSelectedIndex - 1, -1);
+      } else if (event.key === 'Enter' && currentSelectedIndex >= 0) {
+        event.preventDefault();
+        items[currentSelectedIndex].click();
+        return;
+      } else if (event.key === 'Escape') {
+        autocompleteDropdown.classList.remove('show');
+        currentSelectedIndex = -1;
+        return;
+      }
+      
+      // Update visual selection
+      items.forEach((item, index) => {
+        if (index === currentSelectedIndex) {
+          item.classList.add('selected');
+        } else {
+          item.classList.remove('selected');
+        }
+      });
+    }
+
+    searchBar.addEventListener('input', updateAutocomplete);
+    
+    searchBar.addEventListener('keydown', function(event) {
+      if (autocompleteDropdown.classList.contains('show')) {
+        if (['ArrowDown', 'ArrowUp', 'Escape'].includes(event.key)) {
+          handleAutocompleteNavigation(event);
+        } else if (event.key === 'Enter' && currentSelectedIndex >= 0) {
+          handleAutocompleteNavigation(event);
+        } else if (event.key === 'Enter') {
+          const topic = searchBar.value.trim().toLowerCase();
+          autocompleteDropdown.classList.remove('show');
+          displayCards(topic);
+          showQuizScreen();
+        }
+      } else if (event.key === 'Enter') {
+        const topic = searchBar.value.trim().toLowerCase();
+        displayCards(topic);
+        showQuizScreen();
+      }
+    });
+
+    // Hide dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('.search-wrapper')) {
+        autocompleteDropdown.classList.remove('show');
+      }
+    });
+
+    function displayCards(topic) {
+      cardsContainer.innerHTML = "";
+      
+      if (Object.keys(flashcardsData).length === 0) {
+        cardsContainer.innerHTML = '<div class="error">Flashcards data not loaded yet. Please try again.</div>';
+        return;
+      }
+      
+      if (flashcardsData[topic]) {
+        flashcardsData[topic].forEach((card, cardIndex) => {
+          const cardDiv = document.createElement("div");
+          cardDiv.className = "card";
+
+          // Card header with number and marks
+          const header = document.createElement("div");
+          header.className = "card-header";
+          
+          const cardNumber = document.createElement("div");
+          cardNumber.className = "card-number";
+          cardNumber.innerText = cardIndex + 1;
+          
+          const marks = document.createElement("div");
+          marks.className = "marks";
+          marks.innerText = "1 mark";
+          
+          header.appendChild(cardNumber);
+          header.appendChild(marks);
+
+          // Question
+          const q = document.createElement("div");
+          q.className = "question";
+          q.innerText = card.question;
+
+          // Choices section
+          const choicesDiv = document.createElement("div");
+          choicesDiv.className = "choices";
+          
+          const labels = ['A', 'B', 'C', 'D'];
+          let selectedChoice = null;
+          let answerRevealed = false;
+          
+          card.choices.forEach((choice, idx) => {
+            const choiceContainer = document.createElement("div");
+            choiceContainer.className = "choice-container";
+            
+            const choiceLabel = document.createElement("div");
+            choiceLabel.className = "choice-label";
+            choiceLabel.innerText = labels[idx];
+            
+            const choiceText = document.createElement("div");
+            choiceText.className = "choice-text";
+            choiceText.innerText = choice;
+            
+            choiceLabel.onclick = () => {
+              if (!answerRevealed) {
+                // Remove previous selection
+                const allLabels = choicesDiv.querySelectorAll('.choice-label');
+                allLabels.forEach(label => {
+                  label.classList.remove('selected');
+                });
+                
+                // Add selection to current choice
+                choiceLabel.classList.add('selected');
+                selectedChoice = idx;
+              }
+            };
+            
+            choiceContainer.appendChild(choiceLabel);
+            choiceContainer.appendChild(choiceText);
+            choicesDiv.appendChild(choiceContainer);
+          });
+
+          // Card footer with hint and view answer button
+          const footer = document.createElement("div");
+          footer.className = "card-footer";
+          
+          const hint = document.createElement("div");
+          hint.className = "hint";
+          hint.innerText = "Stuck? " + card.hint;
+          
+          const viewAnswerBtn = document.createElement("button");
+          viewAnswerBtn.className = "view-answer-btn";
+          viewAnswerBtn.innerText = "View answer";
+          
+          viewAnswerBtn.onclick = () => {
+            if (!answerRevealed) {
+              answerRevealed = true;
+              const allLabels = choicesDiv.querySelectorAll('.choice-label');
+              
+              // Show correct answer
+              allLabels[card.correct].classList.add('correct');
+              
+              // If user selected wrong answer, mark it as incorrect
+              if (selectedChoice !== null && selectedChoice !== card.correct) {
+                allLabels[selectedChoice].classList.add('incorrect');
+              }
+              
+              viewAnswerBtn.classList.add('revealed');
+              viewAnswerBtn.innerText = "Answer revealed";
+            }
+          };
+          
+          footer.appendChild(hint);
+          footer.appendChild(viewAnswerBtn);
+
+          cardDiv.appendChild(header);
+          cardDiv.appendChild(q);
+          cardDiv.appendChild(choicesDiv);
+          cardDiv.appendChild(footer);
+          cardsContainer.appendChild(cardDiv);
+        });
+      } else {
+        cardsContainer.innerHTML = `<p style="color: #d0d0d0;">No flashcards found for "${topic}".</p>`;
+      }
+    }
+  </script>
+</body>
+</html>

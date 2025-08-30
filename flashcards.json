@@ -1,0 +1,402 @@
+{
+  "operations management": [
+    {
+      "question": "What is the definition of operations management?",
+      "choices": ["Managing finances","Overseeing production and efficiency","Managing marketing campaigns","Handling HR activities"],
+      "correct": 1,
+      "hint": "It's about converting resources into goods/services."
+    },
+    {
+      "question": "Which of the following is a key function of operations management?",
+      "choices": ["Product design","Recruitment","Advertising","Auditing"],
+      "correct": 0,
+      "hint": "Think about creating goods and services."
+    },
+    {
+      "question": "What is meant by 'economies of scale'?",
+      "choices": ["Increasing costs with larger output","Decreasing costs with larger output","Fixed costs remaining unchanged","Marketing cost reductions"],
+      "correct": 1,
+      "hint": "It relates to cost savings from expansion."
+    },
+    {
+      "question": "Which method focuses on minimizing waste and maximizing efficiency?",
+      "choices": ["Lean production","Mass production","Job production","Batch production"],
+      "correct": 0,
+      "hint": "Originated from Toyota's practices."
+    },
+    {
+      "question": "What does 'capacity utilization' measure?",
+      "choices": ["Efficiency of employees","Output as a % of maximum capacity","Marketing reach","Profit margins"],
+      "correct": 1,
+      "hint": "It's about how much of potential output is used."
+    }
+  ],
+  "marketing": [
+    {
+      "question": "What is the marketing mix also known as?",
+      "choices": ["The 4 Ps","The 5 Forces","SWOT Analysis","BCG Matrix"],
+      "correct": 0,
+      "hint": "Product, Price, Place, Promotion"
+    },
+    {
+      "question": "Which of the following is NOT a part of the 7Ps of marketing?",
+      "choices": ["People","Process","Profit","Physical Evidence"],
+      "correct": 2,
+      "hint": "Think about what drives business but isn't a marketing element"
+    },
+    {
+      "question": "What does USP stand for in marketing?",
+      "choices": ["Universal Selling Point","Unique Selling Proposition","United Sales Platform","User Service Protocol"],
+      "correct": 1,
+      "hint": "It's what makes a product stand out"
+    },
+    {
+      "question": "Which pricing strategy involves setting a high initial price then lowering it over time?",
+      "choices": ["Penetration pricing","Skimming pricing","Competitive pricing","Cost-plus pricing"],
+      "correct": 1,
+      "hint": "Often used for new technology products"
+    },
+    {
+      "question": "What is market segmentation?",
+      "choices": ["Dividing market into distinct groups","Merging different markets","Expanding market share","Reducing market size"],
+      "correct": 0,
+      "hint": "It's about identifying different customer groups"
+    },
+    {
+      "question": "Which type of marketing focuses on building long-term customer relationships?",
+      "choices": ["Transactional marketing","Relationship marketing","Mass marketing","Guerrilla marketing"],
+      "correct": 1,
+      "hint": "Emphasis on loyalty and retention"
+    },
+    {
+      "question": "What does B2B stand for?",
+      "choices": ["Business to Business","Buyer to Buyer","Brand to Brand","Business to Bank"],
+      "correct": 0,
+      "hint": "Companies selling to other companies"
+    },
+    {
+      "question": "Which stage of the product life cycle typically has the highest profits?",
+      "choices": ["Introduction","Growth","Maturity","Decline"],
+      "correct": 2,
+      "hint": "When sales stabilize at their peak"
+    },
+    {
+      "question": "What is a brand extension?",
+      "choices": ["Creating a new logo","Using existing brand for new products","Changing brand name","Merging two brands"],
+      "correct": 1,
+      "hint": "Leveraging brand equity for new offerings"
+    },
+    {
+      "question": "Which promotional method involves paying for space/time in media?",
+      "choices": ["Public relations","Personal selling","Advertising","Sales promotion"],
+      "correct": 2,
+      "hint": "Paid form of communication"
+    },
+    {
+      "question": "What is the primary purpose of market research?",
+      "choices": ["Increase sales immediately","Gather information for decision-making","Reduce costs","Hire employees"],
+      "correct": 1,
+      "hint": "It's about understanding the market"
+    },
+    {
+      "question": "Which distribution channel involves no intermediaries?",
+      "choices": ["Direct channel","Indirect channel","Hybrid channel","Reverse channel"],
+      "correct": 0,
+      "hint": "Manufacturer to consumer directly"
+    },
+    {
+      "question": "What does CRM stand for?",
+      "choices": ["Customer Relationship Management","Customer Return Management","Corporate Resource Management","Customer Retail Marketing"],
+      "correct": 0,
+      "hint": "Managing interactions with customers"
+    },
+    {
+      "question": "Which type of advertising targets a specific, narrow audience?",
+      "choices": ["Mass advertising","Niche advertising","Corporate advertising","Institutional advertising"],
+      "correct": 1,
+      "hint": "Focused on specialized segments"
+    },
+    {
+      "question": "What is viral marketing?",
+      "choices": ["TV advertising","Marketing through rapid social sharing","Email marketing","Print advertising"],
+      "correct": 1,
+      "hint": "Content spreads like a virus online"
+    }
+  ],
+  "human resource management": [
+    {
+      "question": "What is the primary function of HRM?",
+      "choices": ["Managing finances","Managing people in organizations","Managing technology","Managing suppliers"],
+      "correct": 1,
+      "hint": "It's about the workforce"
+    },
+    {
+      "question": "Which document outlines the duties and responsibilities of a job?",
+      "choices": ["Job specification","Job description","Job evaluation","Job analysis"],
+      "correct": 1,
+      "hint": "Describes what the job entails"
+    },
+    {
+      "question": "What is recruitment?",
+      "choices": ["Training employees","Attracting candidates for positions","Firing employees","Promoting employees"],
+      "correct": 1,
+      "hint": "Finding potential employees"
+    },
+    {
+      "question": "Which type of training occurs at the workplace while doing the job?",
+      "choices": ["Off-the-job training","On-the-job training","Vestibule training","Simulation training"],
+      "correct": 1,
+      "hint": "Learning while working"
+    },
+    {
+      "question": "What does a 360-degree feedback involve?",
+      "choices": ["Feedback from supervisor only","Feedback from multiple sources","Self-evaluation only","Customer feedback only"],
+      "correct": 1,
+      "hint": "All-around performance review"
+    },
+    {
+      "question": "What is the purpose of performance appraisal?",
+      "choices": ["Hiring new employees","Evaluating employee performance","Setting salaries only","Planning holidays"],
+      "correct": 1,
+      "hint": "Assessing how well employees are doing"
+    },
+    {
+      "question": "Which theory is associated with Herzberg?",
+      "choices": ["Theory X and Y","Two-factor theory","Hierarchy of needs","Equity theory"],
+      "correct": 1,
+      "hint": "Hygiene factors and motivators"
+    },
+    {
+      "question": "What is collective bargaining?",
+      "choices": ["Individual salary negotiation","Negotiation between employers and unions","Team building exercise","Performance review"],
+      "correct": 1,
+      "hint": "Group negotiation for workers"
+    },
+    {
+      "question": "Which leave is mandatory in India for female employees?",
+      "choices": ["Paternity leave","Maternity leave","Sabbatical leave","Study leave"],
+      "correct": 1,
+      "hint": "For new mothers"
+    },
+    {
+      "question": "What is outsourcing in HR context?",
+      "choices": ["Hiring permanent employees","Contracting work to external parties","Internal promotions","Employee exchanges"],
+      "correct": 1,
+      "hint": "Getting work done by outside organizations"
+    },
+    {
+      "question": "What does KPI stand for?",
+      "choices": ["Key Performance Indicator","Knowledge Process Innovation","Key Personnel Information","Knowledge Performance Index"],
+      "correct": 0,
+      "hint": "Metrics to measure performance"
+    },
+    {
+      "question": "Which is a monetary benefit provided to employees?",
+      "choices": ["Recognition","Flexible hours","Salary","Work from home"],
+      "correct": 2,
+      "hint": "Financial compensation"
+    },
+    {
+      "question": "What is attrition in HR?",
+      "choices": ["Hiring rate","Employee turnover rate","Training rate","Promotion rate"],
+      "correct": 1,
+      "hint": "Employees leaving the organization"
+    },
+    {
+      "question": "Which act governs minimum wages in India?",
+      "choices": ["Companies Act","Minimum Wages Act","Factories Act","Shops Act"],
+      "correct": 1,
+      "hint": "Specifically about wage regulation"
+    },
+    {
+      "question": "What is succession planning?",
+      "choices": ["Daily planning","Identifying future leaders","Budget planning","Event planning"],
+      "correct": 1,
+      "hint": "Preparing for leadership transitions"
+    }
+  ],
+  "finance": [
+    {
+      "question": "What is working capital?",
+      "choices": ["Fixed assets minus liabilities","Current assets minus current liabilities","Total assets","Long-term debt"],
+      "correct": 1,
+      "hint": "Day-to-day operational liquidity"
+    },
+    {
+      "question": "Which ratio measures a company's ability to pay short-term obligations?",
+      "choices": ["Debt-equity ratio","Current ratio","P/E ratio","Return on equity"],
+      "correct": 1,
+      "hint": "Current assets divided by current liabilities"
+    },
+    {
+      "question": "What does IPO stand for?",
+      "choices": ["Internal Public Offering","Initial Public Offering","International Public Option","Initial Private Offering"],
+      "correct": 1,
+      "hint": "First time selling shares to public"
+    },
+    {
+      "question": "What is the time value of money concept?",
+      "choices": ["Money loses value over time","Money today is worth more than same amount in future","Money has no time value","Money gains value automatically"],
+      "correct": 1,
+      "hint": "Present value vs future value"
+    },
+    {
+      "question": "Which market deals with long-term securities?",
+      "choices": ["Money market","Capital market","Commodity market","Foreign exchange market"],
+      "correct": 1,
+      "hint": "Stocks and bonds are traded here"
+    },
+    {
+      "question": "What is dividend?",
+      "choices": ["Interest on loans","Share of profits to shareholders","Company expenses","Tax payment"],
+      "correct": 1,
+      "hint": "Return to equity holders"
+    },
+    {
+      "question": "What does ROI stand for?",
+      "choices": ["Rate of Interest","Return on Investment","Risk of Investment","Revenue of Industry"],
+      "correct": 1,
+      "hint": "Profitability measure"
+    },
+    {
+      "question": "Which type of risk can be eliminated through diversification?",
+      "choices": ["Systematic risk","Unsystematic risk","Market risk","Interest rate risk"],
+      "correct": 1,
+      "hint": "Company-specific risk"
+    },
+    {
+      "question": "What is a debenture?",
+      "choices": ["Ownership certificate","Long-term debt instrument","Short-term loan","Equity share"],
+      "correct": 1,
+      "hint": "Corporate bond"
+    },
+    {
+      "question": "What is the primary goal of financial management?",
+      "choices": ["Minimize costs","Maximize shareholder wealth","Increase sales","Reduce taxes"],
+      "correct": 1,
+      "hint": "Value creation for owners"
+    },
+    {
+      "question": "Which statement shows a company's financial position at a point in time?",
+      "choices": ["Income statement","Balance sheet","Cash flow statement","Statement of changes"],
+      "correct": 1,
+      "hint": "Assets = Liabilities + Equity"
+    },
+    {
+      "question": "What is leverage in finance?",
+      "choices": ["Using cash only","Using borrowed capital","Avoiding debt","Selling assets"],
+      "correct": 1,
+      "hint": "Debt financing"
+    },
+    {
+      "question": "What does P/E ratio indicate?",
+      "choices": ["Profit to expense","Price to earnings","Product efficiency","Performance evaluation"],
+      "correct": 1,
+      "hint": "Stock valuation metric"
+    },
+    {
+      "question": "Which body regulates stock markets in India?",
+      "choices": ["RBI","SEBI","IRDA","TRAI"],
+      "correct": 1,
+      "hint": "Securities and Exchange Board"
+    },
+    {
+      "question": "What is mutual fund?",
+      "choices": ["Direct stock investment","Pooled investment vehicle","Bank deposit","Government bond"],
+      "correct": 1,
+      "hint": "Professional management of pooled money"
+    }
+  ],
+  "accounts": [
+    {
+      "question": "What is the basic accounting equation?",
+      "choices": ["Assets = Liabilities - Equity","Assets = Liabilities + Equity","Assets + Liabilities = Equity","Assets - Liabilities = Equity"],
+      "correct": 1,
+      "hint": "Foundation of double-entry bookkeeping"
+    },
+    {
+      "question": "Which principle states that revenue and expenses should be recorded when earned/incurred?",
+      "choices": ["Cash principle","Accrual principle","Matching principle","Conservation principle"],
+      "correct": 1,
+      "hint": "Not when cash is received/paid"
+    },
+    {
+      "question": "What is depreciation?",
+      "choices": ["Increase in asset value","Decrease in asset value over time","Sale of assets","Purchase of assets"],
+      "correct": 1,
+      "hint": "Allocation of asset cost over useful life"
+    },
+    {
+      "question": "Which account has a normal credit balance?",
+      "choices": ["Assets","Expenses","Revenue","Dividends"],
+      "correct": 2,
+      "hint": "Income increases with credits"
+    },
+    {
+      "question": "What is a trial balance?",
+      "choices": ["Final accounts","List of all account balances","Bank statement","Profit calculation"],
+      "correct": 1,
+      "hint": "Checks if debits equal credits"
+    },
+    {
+      "question": "Which method of inventory valuation assumes oldest items are sold first?",
+      "choices": ["LIFO","FIFO","Weighted average","Specific identification"],
+      "correct": 1,
+      "hint": "First In First Out"
+    },
+    {
+      "question": "What are current assets?",
+      "choices": ["Assets lasting more than one year","Assets convertible to cash within one year","Fixed assets","Intangible assets"],
+      "correct": 1,
+      "hint": "Short-term assets"
+    },
+    {
+      "question": "What is goodwill in accounting?",
+      "choices": ["Cash in hand","Intangible asset","Current liability","Operating expense"],
+      "correct": 1,
+      "hint": "Value beyond tangible assets"
+    },
+    {
+      "question": "Which financial statement shows revenues and expenses?",
+      "choices": ["Balance sheet","Income statement","Cash flow statement","Statement of equity"],
+      "correct": 1,
+      "hint": "Also called Profit & Loss statement"
+    },
+    {
+      "question": "What is the purpose of adjusting entries?",
+      "choices": ["Correct errors only","Update accounts before financial statements","Close books","Open new accounts"],
+      "correct": 1,
+      "hint": "Ensure accuracy of financial statements"
+    },
+    {
+      "question": "What type of account is 'Accounts Receivable'?",
+      "choices": ["Asset","Liability","Revenue","Expense"],
+      "correct": 0,
+      "hint": "Money owed to the company"
+    },
+    {
+      "question": "Which accounting standard is followed in India?",
+      "choices": ["US GAAP","Ind AS","UK GAAP","Chinese GAAP"],
+      "correct": 1,
+      "hint": "Indian Accounting Standards"
+    },
+    {
+      "question": "What is bank reconciliation?",
+      "choices": ["Opening bank account","Matching bank statement with books","Closing bank account","Bank loan process"],
+      "correct": 1,
+      "hint": "Explaining differences between records"
+    },
+    {
+      "question": "What is meant by 'going concern' concept?",
+      "choices": ["Business will close soon","Business will continue indefinitely","Business just started","Business is profitable"],
+      "correct": 1,
+      "hint": "Assumption of continuity"
+    },
+    {
+      "question": "Which tax is levied on goods and services in India?",
+      "choices": ["VAT","GST","Excise duty","Service tax"],
+      "correct": 1,
+      "hint": "Implemented in 2017"
+    }
+  ]
+}
