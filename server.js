@@ -81,7 +81,7 @@ async function initializeUserQuestionSets(user) {
 
 // CORS configuration for authentication
 app.use(cors({
-  origin: [`http://localhost:${PORT}`, 'http://127.0.0.1:${PORT}'],
+  origin: ['https://studybuddy.bbiswas.com', 'http://localhost:3000', `http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`],
   credentials: true
 }));
 

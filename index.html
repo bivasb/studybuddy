@@ -1411,9 +1411,7 @@
 
   <script>
     // Configuration
-    const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-      ? `http://${window.location.hostname}:8100` 
-      : ''; // Use relative URLs in production
+    const API_BASE_URL = 'https://studybuddy.bbiswas.com';
     
     let flashcardsData = {};
     let currentSelectedIndex = -1;
