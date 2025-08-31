@@ -407,6 +407,208 @@
         transform: translateY(0) scale(1);
       }
     }
+    
+    /* Authentication Styles */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      padding: 20px;
+    }
+    .auth-container {
+      max-width: 400px;
+      width: 100%;
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .auth-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--accent-warm-beige);
+      text-align: center;
+    }
+    .auth-card h2 {
+      color: var(--text-primary);
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .auth-description {
+      color: var(--text-secondary);
+      font-size: 16px;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+    .google-signin-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--accent-warm-beige);
+      border-radius: 8px;
+      padding: 14px 24px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .google-signin-btn:hover {
+      background: var(--accent-cream);
+      border-color: var(--accent-sage);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    .google-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .auth-privacy {
+      margin-top: 24px;
+    }
+    .auth-privacy p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .auth-privacy a {
+      color: var(--accent-sage);
+      text-decoration: none;
+    }
+    .auth-privacy a:hover {
+      text-decoration: underline;
+    }
+    
+    /* User Menu Styles */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .user-menu {
+      position: relative;
+    }
+    .user-avatar {
+      background: transparent;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+    .user-avatar:hover {
+      border-color: rgba(255,255,255,0.4);
+      transform: scale(1.05);
+    }
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .user-dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: var(--bg-card);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--accent-warm-beige);
+      width: 240px;
+      padding: 16px;
+      display: none;
+      z-index: 1000;
+    }
+    .user-dropdown.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .dropdown-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .user-details {
+      flex: 1;
+      text-align: left;
+    }
+    .user-name {
+      display: block;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .user-email {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .dropdown-divider {
+      border: none;
+      border-top: 1px solid var(--accent-warm-beige);
+      margin: 12px 0;
+    }
+    .dropdown-item {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 0;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+      transition: color 0.3s ease;
+    }
+    .dropdown-item:hover {
+      color: var(--error);
+    }
+    
+    @media (max-width: 768px) {
+      .auth-title {
+        font-size: 28px;
+      }
+      .auth-card {
+        padding: 30px;
+      }
+      .header-controls {
+        gap: 16px;
+      }
+      .user-dropdown {
+        width: 250px;
+        right: -10px;
+      }
+    }
     .save-question-btn {
       background: var(--accent-sage);
       border: none;
@@ -426,6 +628,25 @@
       background: #8ba377;
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
+    }
+    .save-question-btn:disabled {
+      background: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .save-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 8px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
     .save-status {
       text-align: center;
@@ -791,16 +1012,64 @@
   </style>
 </head>
 <body>
-  <!-- Header with App Title and Subject Dropdown -->
-  <header class="app-header">
-    <h1 class="app-title">StudyBuddy IB</h1>
-    <div class="subject-selector">
-      <label for="subjectDropdown">Subject:</label>
-      <select id="subjectDropdown" onchange="handleSubjectChange()">
-        <option value="">Select a subject...</option>
-      </select>
+  <!-- Authentication Screen -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-container">
+      <div class="auth-header">
+        <h1 class="auth-title">StudyBuddy IB</h1>
+        <p class="auth-subtitle">Your AI-powered companion for IB Business Management</p>
+      </div>
+      <div class="auth-card">
+        <h2>Sign in to continue</h2>
+        <p class="auth-description">Access your personalized flashcards and track your progress</p>
+        <button class="google-signin-btn" onclick="signInWithGoogle()">
+          <svg class="google-icon" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <div class="auth-privacy">
+          <p>By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></p>
+        </div>
+      </div>
     </div>
-  </header>
+  </div>
+
+  <!-- Main App (hidden until authenticated) -->
+  <div id="mainApp" style="display: none;">
+    <!-- Header with App Title and Subject Dropdown -->
+    <header class="app-header">
+      <h1 class="app-title">StudyBuddy IB</h1>
+      <div class="header-controls">
+        <div class="subject-selector">
+          <label for="subjectDropdown">Subject:</label>
+          <select id="subjectDropdown" onchange="handleSubjectChange()">
+            <option value="">Select a subject...</option>
+          </select>
+        </div>
+        <div class="user-menu">
+          <button class="user-avatar" onclick="toggleUserMenu()">
+            <img id="userAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23A0956B'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="User" class="avatar-img" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23A0956B\'%3E%3Cpath d=\'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\'/%3E%3C/svg%3E'">
+          </button>
+          <div id="userDropdown" class="user-dropdown">
+            <div class="user-info">
+              <img id="dropdownAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23A0956B'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="User" class="dropdown-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23A0956B\'%3E%3Cpath d=\'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\'/%3E%3C/svg%3E'">
+              <div class="user-details">
+                <span id="userName" class="user-name"></span>
+                <span id="userEmail" class="user-email"></span>
+              </div>
+            </div>
+            <hr class="dropdown-divider">
+            <button class="dropdown-item" onclick="signOut()">
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
 
   <!-- Tab Navigation -->
   <nav class="tab-navigation">
@@ -875,7 +1144,8 @@
         </div>
       </div>
     </div>
-  </main>
+    </main>
+  </div>
 
   <!-- Custom Modal Overlay -->
   <div id="modalOverlay" class="modal-overlay" style="display: none;">
@@ -949,6 +1219,7 @@
     }
 
     // Application state
+    let currentUser = null;
     let currentTopic = '';
     let currentTab = 'quiz';
     
@@ -1086,6 +1357,7 @@
       const choiceInputs = document.querySelectorAll('.choice-input');
       const correctRadios = document.querySelectorAll('input[name="correctAnswer"]:checked');
       const saveStatus = document.getElementById('saveStatus');
+      const saveBtn = document.querySelector('.save-question-btn');
       
       // Validation
       if (!question) {
@@ -1127,6 +1399,11 @@
         hint: hint
       };
       
+      // Show spinner and disable button
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="save-spinner"></span>Saving...';
+      saveStatus.style.display = 'none';
+      
       // Add to flashcardsData
       if (!flashcardsData[currentTopic]) {
         flashcardsData[currentTopic] = [];
@@ -1157,6 +1434,11 @@
         saveStatus.className = 'save-status success';
         saveStatus.textContent = 'Question saved locally! (Server offline - will sync when available)';
       }
+      
+      // Reset button state
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = 'Save Question';
+      saveStatus.style.display = 'block';
       
       // Reset form after 2 seconds
       setTimeout(() => {
@@ -1210,7 +1492,7 @@
       const generateBtn = document.querySelector('.ai-generate-btn');
       
       if (!currentTopic) {
-        alert('Please select a topic first');
+        showCustomAlert('Topic Required', 'Please select a topic first', 'warning');
         return;
       }
       
@@ -1389,13 +1671,83 @@
       });
     }
     
-    // Initialize the app
-    window.addEventListener('DOMContentLoaded', async () => {
-      await loadFlashcardsData();
-      populateSubjectDropdown();
+    // Authentication Functions
+    function signInWithGoogle() {
+      window.location.href = `${API_BASE_URL}/auth/google`;
+    }
+    
+    function signOut() {
+      fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include'
+      }).then(() => {
+        currentUser = null;
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('userDropdown').classList.remove('show');
+      });
+    }
+    
+    function toggleUserMenu() {
+      const dropdown = document.getElementById('userDropdown');
+      dropdown.classList.toggle('show');
+    }
+    
+    // Close user menu when clicking outside
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('.user-menu')) {
+        document.getElementById('userDropdown').classList.remove('show');
+      }
+    });
+    
+    // Check authentication status
+    async function checkAuthStatus() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/status`, {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          if (userData.authenticated) {
+            currentUser = userData.user;
+            showMainApp();
+            return;
+          }
+        }
+      } catch (error) {
+        console.log('Not authenticated:', error);
+      }
+      
+      // Show auth screen if not authenticated
+      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('mainApp').style.display = 'none';
+    }
+    
+    function showMainApp() {
+      // Update user info in header
+      if (currentUser) {
+        const fallbackAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23A0956B'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+        
+        document.getElementById('userAvatar').src = currentUser.photo || fallbackAvatar;
+        document.getElementById('dropdownAvatar').src = currentUser.photo || fallbackAvatar;
+        document.getElementById('userName').textContent = currentUser.name;
+        document.getElementById('userEmail').textContent = currentUser.email;
+      }
+      
+      // Show main app
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
       
       // Set initial empty state
       document.getElementById('cardsContainer').innerHTML = '<div class="empty-state"><p>Select a subject from the dropdown above to start the quiz</p></div>';
+    }
+    
+    // Initialize the app
+    window.addEventListener('DOMContentLoaded', async () => {
+      await checkAuthStatus();
+      await loadFlashcardsData();
+      populateSubjectDropdown();
     });
 
 

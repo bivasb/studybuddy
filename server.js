@@ -2,15 +2,106 @@ const express = require('express');
 const fs = require('fs').promises;
 const path = require('path');
 const cors = require('cors');
+const session = require('express-session');
+const passport = require('passport');
+const GoogleStrategy = require('passport-google-oauth20').Strategy;
 require('dotenv').config();
 const CONFIG = require('./config');
 
 const app = express();
 const PORT = process.env.PORT || CONFIG.API_PORT || 8100;
 
-app.use(cors());
+// CORS configuration for authentication
+app.use(cors({
+  origin: [`http://localhost:${PORT}`, 'http://127.0.0.1:${PORT}'],
+  credentials: true
+}));
+
 app.use(express.json());
+
+// Session configuration
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'your-default-secret-key',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: false, // Set to true in production with HTTPS
+    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+  }
+}));
+
+// Passport configuration
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Google OAuth Strategy
+passport.use(new GoogleStrategy({
+  clientID: process.env.GOOGLE_CLIENT_ID,
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  callbackURL: `/auth/google/callback`
+}, async (accessToken, refreshToken, profile, done) => {
+  // In a real app, you would save the user to a database
+  const user = {
+    id: profile.id,
+    name: profile.displayName,
+    email: profile.emails[0].value,
+    photo: profile.photos[0].value
+  };
+  return done(null, user);
+}));
+
+// Serialize/deserialize user for session
+passport.serializeUser((user, done) => {
+  done(null, user);
+});
+
+passport.deserializeUser((user, done) => {
+  done(null, user);
+});
+
+// Serve static files
 app.use(express.static('.'));
+
+// Authentication middleware
+const requireAuth = (req, res, next) => {
+  if (req.isAuthenticated()) {
+    return next();
+  }
+  res.status(401).json({ error: 'Authentication required' });
+};
+
+// Authentication routes
+app.get('/auth/google', 
+  passport.authenticate('google', { scope: ['profile', 'email'] })
+);
+
+app.get('/auth/google/callback',
+  passport.authenticate('google', { failureRedirect: '/' }),
+  (req, res) => {
+    // Successful authentication, redirect to main app
+    res.redirect('/');
+  }
+);
+
+app.get('/auth/status', (req, res) => {
+  if (req.isAuthenticated()) {
+    res.json({
+      authenticated: true,
+      user: req.user
+    });
+  } else {
+    res.json({ authenticated: false });
+  }
+});
+
+app.post('/auth/logout', (req, res) => {
+  req.logout((err) => {
+    if (err) {
+      return res.status(500).json({ error: 'Logout failed' });
+    }
+    res.json({ success: true });
+  });
+});
 
 // Endpoint to get flashcards
 app.get('/api/flashcards', async (req, res) => {
@@ -24,7 +115,7 @@ app.get('/api/flashcards', async (req, res) => {
 });
 
 // Endpoint to add a new question
-app.post('/api/flashcards/:topic', async (req, res) => {
+app.post('/api/flashcards/:topic', requireAuth, async (req, res) => {
   try {
     const topic = req.params.topic;
     const newQuestion = req.body;
@@ -53,7 +144,7 @@ app.post('/api/flashcards/:topic', async (req, res) => {
 });
 
 // Endpoint to delete a question
-app.delete('/api/flashcards/:topic/:index', async (req, res) => {
+app.delete('/api/flashcards/:topic/:index', requireAuth, async (req, res) => {
   try {
     const topic = req.params.topic;
     const index = parseInt(req.params.index);
@@ -84,7 +175,7 @@ app.delete('/api/flashcards/:topic/:index', async (req, res) => {
 });
 
 // Endpoint to generate AI question using Anthropic
-app.post('/api/generate-question', async (req, res) => {
+app.post('/api/generate-question', requireAuth, async (req, res) => {
   try {
     const { topic } = req.body;
     
@@ -153,5 +244,9 @@ app.listen(PORT, () => {
   console.log('Open index.html in your browser to use the app');
   if (!process.env.ANTHROPIC_API_KEY) {
     console.log('⚠️  Warning: ANTHROPIC_API_KEY not found in .env file. AI generation will not work.');
+  }
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    console.log('⚠️  Warning: Google OAuth credentials not found in .env file. Authentication will not work.');
+    console.log('   Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file.');
   }
 });
