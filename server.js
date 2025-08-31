@@ -42,7 +42,7 @@ const userSchema = new mongoose.Schema({
       totalAttempts: { type: Number, default: 0 },
       lastStudied: { type: Date, default: null },
       accuracy: { type: Number, default: 0 },
-      questionsAttempted: { type: Set, default: () => new Set() }
+      questionsAttempted: { type: [Number], default: [] }
     },
     default: {}
   },
@@ -313,7 +313,7 @@ app.get('/api/progress', requireAuth, async (req, res) => {
     
     // Process each subject's progress
     for (const [topic, progress] of user.progress.entries()) {
-      totalQuestionsStudied += progress.questionsAttempted?.size || 0;
+      totalQuestionsStudied += progress.questionsAttempted?.length || 0;
       totalCorrect += progress.correctAnswers || 0;
       totalAttempts += progress.totalAttempts || 0;
       
@@ -380,7 +380,7 @@ app.post('/api/progress/track', requireAuth, async (req, res) => {
       totalAttempts: 0,
       lastStudied: null,
       accuracy: 0,
-      questionsAttempted: new Set()
+      questionsAttempted: []
     };
     
     // Update progress
@@ -389,7 +389,12 @@ app.post('/api/progress/track', requireAuth, async (req, res) => {
       topicProgress.correctAnswers++;
     }
     topicProgress.lastStudied = new Date();
-    topicProgress.questionsAttempted.add(questionIndex);
+    
+    // Add question index to array if not already present
+    if (!topicProgress.questionsAttempted.includes(questionIndex)) {
+      topicProgress.questionsAttempted.push(questionIndex);
+    }
+    
     topicProgress.accuracy = topicProgress.totalAttempts > 0 ? 
       (topicProgress.correctAnswers / topicProgress.totalAttempts) * 100 : 0;
     
