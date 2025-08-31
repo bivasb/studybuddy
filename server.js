@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
   name: String,
   email: String,
   photo: String,
-  customQuestions: {
+  questionSets: {
     type: Map,
     of: [{
       question: String,
@@ -33,7 +33,20 @@ const userSchema = new mongoose.Schema({
       hint: String
     }],
     default: {}
-  }
+  },
+  progress: {
+    type: Map,
+    of: {
+      totalQuestions: { type: Number, default: 0 },
+      correctAnswers: { type: Number, default: 0 },
+      totalAttempts: { type: Number, default: 0 },
+      lastStudied: { type: Date, default: null },
+      accuracy: { type: Number, default: 0 },
+      questionsAttempted: { type: Set, default: () => new Set() }
+    },
+    default: {}
+  },
+  isInitialized: { type: Boolean, default: false }
 }, { timestamps: true });
 
 const User = mongoose.model('User', userSchema);
@@ -47,6 +60,23 @@ async function loadDefaultFlashcards() {
     console.error('Error reading default flashcards:', error);
     return {};
   }
+}
+
+// Helper function to initialize user's question sets with default questions
+async function initializeUserQuestionSets(user) {
+  if (user.isInitialized) return user;
+  
+  const defaultQuestions = await loadDefaultFlashcards();
+  user.questionSets = new Map();
+  
+  // Clone default questions for each topic
+  for (const [topic, questions] of Object.entries(defaultQuestions)) {
+    user.questionSets.set(topic, [...questions]); // Create a copy
+  }
+  
+  user.isInitialized = true;
+  await user.save();
+  return user;
 }
 
 // CORS configuration for authentication
@@ -88,6 +118,9 @@ passport.use(new GoogleStrategy({
       user.email = profile.emails[0].value;
       user.photo = profile.photos[0].value;
       await user.save();
+      
+      // Initialize question sets if not already done
+      user = await initializeUserQuestionSets(user);
     } else {
       // Create new user
       user = new User({
@@ -97,6 +130,9 @@ passport.use(new GoogleStrategy({
         photo: profile.photos[0].value
       });
       await user.save();
+      
+      // Initialize with default questions
+      user = await initializeUserQuestionSets(user);
     }
     
     return done(null, user);
@@ -164,57 +200,56 @@ app.post('/auth/logout', (req, res) => {
   });
 });
 
-// Endpoint to get flashcards (default + user's custom questions)
+// Endpoint to get flashcards (user's complete question sets)
 app.get('/api/flashcards', async (req, res) => {
   try {
-    // Load default flashcards
-    const defaultFlashcards = await loadDefaultFlashcards();
-    
-    // If user is authenticated, merge with their custom questions
     if (req.isAuthenticated()) {
+      // Return user's complete question sets
       const user = await User.findById(req.user._id);
-      if (user && user.customQuestions) {
-        // Merge default questions with user's custom questions
-        for (const [topic, questions] of user.customQuestions.entries()) {
-          if (defaultFlashcards[topic]) {
-            defaultFlashcards[topic] = [...defaultFlashcards[topic], ...questions];
-          } else {
-            defaultFlashcards[topic] = questions;
-          }
+      if (user && user.questionSets && user.questionSets.size > 0) {
+        // Convert Map to plain object for JSON response
+        const questionSetsObj = {};
+        for (const [topic, questions] of user.questionSets.entries()) {
+          questionSetsObj[topic] = questions;
         }
+        res.json(questionSetsObj);
+      } else {
+        // Fallback to default questions if user not initialized
+        const defaultFlashcards = await loadDefaultFlashcards();
+        res.json(defaultFlashcards);
       }
+    } else {
+      // Return default questions for unauthenticated users
+      const defaultFlashcards = await loadDefaultFlashcards();
+      res.json(defaultFlashcards);
     }
-    
-    res.json(defaultFlashcards);
   } catch (error) {
     console.error('Error loading flashcards:', error);
     res.status(500).json({ error: 'Failed to load flashcards' });
   }
 });
 
-// Endpoint to add a new question to user's custom questions
+// Endpoint to add a new question to user's question sets
 app.post('/api/flashcards/:topic', requireAuth, async (req, res) => {
   try {
     const topic = req.params.topic;
     const newQuestion = req.body;
     
-    // Find the user and add the question to their custom questions
+    // Find the user and add the question to their question sets
     const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
     
-    // Initialize customQuestions if it doesn't exist
-    if (!user.customQuestions) {
-      user.customQuestions = new Map();
-    }
+    // Ensure user is initialized
+    await initializeUserQuestionSets(user);
     
     // Get existing questions for this topic or initialize empty array
-    const existingQuestions = user.customQuestions.get(topic) || [];
+    const existingQuestions = user.questionSets.get(topic) || [];
     existingQuestions.push(newQuestion);
     
     // Update the topic with the new question
-    user.customQuestions.set(topic, existingQuestions);
+    user.questionSets.set(topic, existingQuestions);
     
     // Save the user document
     await user.save();
@@ -226,34 +261,32 @@ app.post('/api/flashcards/:topic', requireAuth, async (req, res) => {
   }
 });
 
-// Endpoint to delete a question (only user's custom questions can be deleted)
+// Endpoint to delete a question from user's question sets
 app.delete('/api/flashcards/:topic/:index', requireAuth, async (req, res) => {
   try {
     const topic = req.params.topic;
     const index = parseInt(req.params.index);
     
-    // Get combined flashcards to determine the question position
-    const defaultFlashcards = await loadDefaultFlashcards();
+    // Find the user
     const user = await User.findById(req.user._id);
-    
-    const defaultQuestionCount = defaultFlashcards[topic] ? defaultFlashcards[topic].length : 0;
-    
-    // Check if the index is within the default questions range
-    if (index < defaultQuestionCount) {
-      return res.status(403).json({ error: 'Cannot delete default questions' });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
     }
     
-    // Calculate the index within user's custom questions
-    const customIndex = index - defaultQuestionCount;
-    const userQuestions = user.customQuestions.get(topic) || [];
+    // Ensure user is initialized
+    await initializeUserQuestionSets(user);
     
-    if (customIndex < 0 || customIndex >= userQuestions.length) {
+    // Get user's questions for this topic
+    const userQuestions = user.questionSets.get(topic) || [];
+    
+    // Check if index is valid
+    if (index < 0 || index >= userQuestions.length) {
       return res.status(404).json({ error: 'Question not found' });
     }
     
-    // Remove the question from user's custom questions
-    userQuestions.splice(customIndex, 1);
-    user.customQuestions.set(topic, userQuestions);
+    // Remove the question from user's question set
+    userQuestions.splice(index, 1);
+    user.questionSets.set(topic, userQuestions);
     await user.save();
     
     res.json({ success: true, message: 'Question deleted successfully' });
@@ -262,6 +295,134 @@ app.delete('/api/flashcards/:topic/:index', requireAuth, async (req, res) => {
     res.status(500).json({ error: 'Failed to delete question' });
   }
 });
+
+// Endpoint to get user's progress data
+app.get('/api/progress', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    
+    // Calculate overall stats
+    let totalQuestionsStudied = 0;
+    let totalCorrect = 0;
+    let totalAttempts = 0;
+    const subjects = {};
+    const needsAttention = [];
+    
+    // Process each subject's progress
+    for (const [topic, progress] of user.progress.entries()) {
+      totalQuestionsStudied += progress.questionsAttempted?.size || 0;
+      totalCorrect += progress.correctAnswers || 0;
+      totalAttempts += progress.totalAttempts || 0;
+      
+      const accuracy = progress.totalAttempts > 0 ? (progress.correctAnswers / progress.totalAttempts) * 100 : 0;
+      
+      subjects[topic] = {
+        correctAnswers: progress.correctAnswers || 0,
+        totalAttempts: progress.totalAttempts || 0,
+        accuracy: accuracy,
+        lastStudied: progress.lastStudied
+      };
+      
+      // Check if subject needs attention
+      if (progress.totalAttempts >= 5 && accuracy < 70) {
+        needsAttention.push({
+          name: topic,
+          reason: `Low accuracy: ${Math.round(accuracy)}%`
+        });
+      } else if (progress.lastStudied && new Date() - new Date(progress.lastStudied) > 7 * 24 * 60 * 60 * 1000) {
+        needsAttention.push({
+          name: topic,
+          reason: `Not studied for over a week`
+        });
+      }
+    }
+    
+    const overallAccuracy = totalAttempts > 0 ? (totalCorrect / totalAttempts) * 100 : 0;
+    
+    // Calculate study streak (simplified - consecutive days with activity)
+    const studyStreak = calculateStudyStreak(user);
+    
+    res.json({
+      totalQuestionsStudied,
+      overallAccuracy,
+      studyStreak,
+      subjects,
+      needsAttention
+    });
+  } catch (error) {
+    console.error('Error fetching progress:', error);
+    res.status(500).json({ error: 'Failed to fetch progress' });
+  }
+});
+
+// Endpoint to track quiz progress
+app.post('/api/progress/track', requireAuth, async (req, res) => {
+  try {
+    const { topic, correct, questionIndex } = req.body;
+    const user = await User.findById(req.user._id);
+    
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    
+    // Initialize progress if it doesn't exist
+    if (!user.progress) {
+      user.progress = new Map();
+    }
+    
+    // Get or create progress for this topic
+    let topicProgress = user.progress.get(topic) || {
+      totalQuestions: 0,
+      correctAnswers: 0,
+      totalAttempts: 0,
+      lastStudied: null,
+      accuracy: 0,
+      questionsAttempted: new Set()
+    };
+    
+    // Update progress
+    topicProgress.totalAttempts++;
+    if (correct) {
+      topicProgress.correctAnswers++;
+    }
+    topicProgress.lastStudied = new Date();
+    topicProgress.questionsAttempted.add(questionIndex);
+    topicProgress.accuracy = topicProgress.totalAttempts > 0 ? 
+      (topicProgress.correctAnswers / topicProgress.totalAttempts) * 100 : 0;
+    
+    // Save back to user
+    user.progress.set(topic, topicProgress);
+    await user.save();
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error tracking progress:', error);
+    res.status(500).json({ error: 'Failed to track progress' });
+  }
+});
+
+// Helper function to calculate study streak
+function calculateStudyStreak(user) {
+  if (!user.progress || user.progress.size === 0) return 0;
+  
+  // Simple implementation - count recent activity
+  let streak = 0;
+  const now = new Date();
+  
+  for (const [topic, progress] of user.progress.entries()) {
+    if (progress.lastStudied) {
+      const daysSince = Math.floor((now - new Date(progress.lastStudied)) / (1000 * 60 * 60 * 24));
+      if (daysSince <= 1) {
+        streak = Math.max(streak, 1);
+      }
+    }
+  }
+  
+  return streak;
+}
 
 // Endpoint to generate AI question using Anthropic
 app.post('/api/generate-question', requireAuth, async (req, res) => {
