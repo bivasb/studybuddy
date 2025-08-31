@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyBuddy IB - AI-Powered Flashcards</title>
-  <!-- <link rel="icon" type="image/png" href="assets/images/studybuddy-logo.png">
-  <link rel="apple-touch-icon" href="assets/images/studybuddy-logo.png"> -->
+  <link rel="icon" type="image/png" href="assets/images/studybuddy-logo.png">
+  <link rel="apple-touch-icon" href="assets/images/studybuddy-logo.png">
   <style>
     /* Emmeline-Inspired Color Palette */
     :root {
@@ -58,9 +58,23 @@
       margin-right: 15px;
     }
     .logo-auth {
-      max-height: 150px;
+      max-height: 220px;
       width: auto;
-      margin-bottom: 30px;
+      margin: 0 auto 0;
+      display: block;
+      filter: drop-shadow(0 6px 12px rgba(59, 51, 38, 0.1));
+      animation: float 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+    
+    @keyframes float {
+      0%, 100% { 
+        transform: translateY(0px);
+      }
+      50% { 
+        transform: translateY(-8px);
+      }
     }
     
     /* Global Styles */
@@ -433,18 +447,22 @@
     .auth-screen {
       min-height: 100vh;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
-      padding: 20px;
+      padding: 60px 20px 20px;
     }
     .auth-container {
       max-width: 400px;
       width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
     }
     .auth-header {
       text-align: center;
-      margin-bottom: 40px;
+      margin-bottom: 0;
     }
     .auth-title {
       font-size: 36px;
@@ -465,6 +483,10 @@
       box-shadow: var(--shadow-lg);
       border: 1px solid var(--accent-warm-beige);
       text-align: center;
+      width: 100%;
+      margin-top: -50px;
+      position: relative;
+      z-index: 10;
     }
     .auth-card h2 {
       color: var(--text-primary);
@@ -1200,9 +1222,7 @@
   <div id="authScreen" class="auth-screen">
     <div class="auth-container">
       <div class="auth-header">
-        <!-- <img src="assets/images/studybuddy-logo.png" alt="StudyBuddy IB" class="logo logo-auth"> -->
-        <h1 class="auth-title">StudyBuddy IB</h1>
-        <p class="auth-subtitle">Your AI-powered companion for IB Business Management</p>
+        <img src="assets/images/studybuddy-logo.png" alt="StudyBuddy IB" class="logo logo-auth">
       </div>
       <div class="auth-card">
         <h2>Sign in to continue</h2>
