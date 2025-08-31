@@ -5,11 +5,49 @@ const cors = require('cors');
 const session = require('express-session');
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
+const mongoose = require('mongoose');
 require('dotenv').config();
 const CONFIG = require('./config');
 
 const app = express();
 const PORT = process.env.PORT || CONFIG.API_PORT || 8100;
+
+// MongoDB connection
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/studybuddy';
+mongoose.connect(MONGODB_URI)
+  .then(() => console.log('✅ Connected to MongoDB'))
+  .catch(err => console.error('❌ MongoDB connection error:', err));
+
+// User Schema
+const userSchema = new mongoose.Schema({
+  googleId: { type: String, required: true, unique: true },
+  name: String,
+  email: String,
+  photo: String,
+  customQuestions: {
+    type: Map,
+    of: [{
+      question: String,
+      choices: [String],
+      correct: Number,
+      hint: String
+    }],
+    default: {}
+  }
+}, { timestamps: true });
+
+const User = mongoose.model('User', userSchema);
+
+// Helper function to load default flashcards
+async function loadDefaultFlashcards() {
+  try {
+    const data = await fs.readFile(path.join(__dirname, 'flashcards.json'), 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Error reading default flashcards:', error);
+    return {};
+  }
+}
 
 // CORS configuration for authentication
 app.use(cors({
@@ -40,23 +78,46 @@ passport.use(new GoogleStrategy({
   clientSecret: process.env.GOOGLE_CLIENT_SECRET,
   callbackURL: `/auth/google/callback`
 }, async (accessToken, refreshToken, profile, done) => {
-  // In a real app, you would save the user to a database
-  const user = {
-    id: profile.id,
-    name: profile.displayName,
-    email: profile.emails[0].value,
-    photo: profile.photos[0].value
-  };
-  return done(null, user);
+  try {
+    // Check if user already exists
+    let user = await User.findOne({ googleId: profile.id });
+    
+    if (user) {
+      // Update existing user info
+      user.name = profile.displayName;
+      user.email = profile.emails[0].value;
+      user.photo = profile.photos[0].value;
+      await user.save();
+    } else {
+      // Create new user
+      user = new User({
+        googleId: profile.id,
+        name: profile.displayName,
+        email: profile.emails[0].value,
+        photo: profile.photos[0].value
+      });
+      await user.save();
+    }
+    
+    return done(null, user);
+  } catch (error) {
+    console.error('Error in Google Strategy:', error);
+    return done(error, null);
+  }
 }));
 
 // Serialize/deserialize user for session
 passport.serializeUser((user, done) => {
-  done(null, user);
+  done(null, user._id);
 });
 
-passport.deserializeUser((user, done) => {
-  done(null, user);
+passport.deserializeUser(async (id, done) => {
+  try {
+    const user = await User.findById(id);
+    done(null, user);
+  } catch (error) {
+    done(error, null);
+  }
 });
 
 // Serve static files
@@ -103,38 +164,60 @@ app.post('/auth/logout', (req, res) => {
   });
 });
 
-// Endpoint to get flashcards
+// Endpoint to get flashcards (default + user's custom questions)
 app.get('/api/flashcards', async (req, res) => {
   try {
-    const data = await fs.readFile(path.join(__dirname, 'flashcards.json'), 'utf8');
-    res.json(JSON.parse(data));
+    // Load default flashcards
+    const defaultFlashcards = await loadDefaultFlashcards();
+    
+    // If user is authenticated, merge with their custom questions
+    if (req.isAuthenticated()) {
+      const user = await User.findById(req.user._id);
+      if (user && user.customQuestions) {
+        // Merge default questions with user's custom questions
+        for (const [topic, questions] of user.customQuestions.entries()) {
+          if (defaultFlashcards[topic]) {
+            defaultFlashcards[topic] = [...defaultFlashcards[topic], ...questions];
+          } else {
+            defaultFlashcards[topic] = questions;
+          }
+        }
+      }
+    }
+    
+    res.json(defaultFlashcards);
   } catch (error) {
-    console.error('Error reading flashcards:', error);
+    console.error('Error loading flashcards:', error);
     res.status(500).json({ error: 'Failed to load flashcards' });
   }
 });
 
-// Endpoint to add a new question
+// Endpoint to add a new question to user's custom questions
 app.post('/api/flashcards/:topic', requireAuth, async (req, res) => {
   try {
     const topic = req.params.topic;
     const newQuestion = req.body;
     
-    // Read current data
-    const data = await fs.readFile(path.join(__dirname, 'flashcards.json'), 'utf8');
-    const flashcardsData = JSON.parse(data);
-    
-    // Add new question to the topic
-    if (!flashcardsData[topic]) {
-      flashcardsData[topic] = [];
+    // Find the user and add the question to their custom questions
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
     }
-    flashcardsData[topic].push(newQuestion);
     
-    // Write updated data back to file
-    await fs.writeFile(
-      path.join(__dirname, 'flashcards.json'), 
-      JSON.stringify(flashcardsData, null, 2)
-    );
+    // Initialize customQuestions if it doesn't exist
+    if (!user.customQuestions) {
+      user.customQuestions = new Map();
+    }
+    
+    // Get existing questions for this topic or initialize empty array
+    const existingQuestions = user.customQuestions.get(topic) || [];
+    existingQuestions.push(newQuestion);
+    
+    // Update the topic with the new question
+    user.customQuestions.set(topic, existingQuestions);
+    
+    // Save the user document
+    await user.save();
     
     res.json({ success: true, message: 'Question added successfully' });
   } catch (error) {
@@ -143,29 +226,35 @@ app.post('/api/flashcards/:topic', requireAuth, async (req, res) => {
   }
 });
 
-// Endpoint to delete a question
+// Endpoint to delete a question (only user's custom questions can be deleted)
 app.delete('/api/flashcards/:topic/:index', requireAuth, async (req, res) => {
   try {
     const topic = req.params.topic;
     const index = parseInt(req.params.index);
     
-    // Read current data
-    const data = await fs.readFile(path.join(__dirname, 'flashcards.json'), 'utf8');
-    const flashcardsData = JSON.parse(data);
+    // Get combined flashcards to determine the question position
+    const defaultFlashcards = await loadDefaultFlashcards();
+    const user = await User.findById(req.user._id);
     
-    // Check if topic and index exist
-    if (!flashcardsData[topic] || !flashcardsData[topic][index]) {
+    const defaultQuestionCount = defaultFlashcards[topic] ? defaultFlashcards[topic].length : 0;
+    
+    // Check if the index is within the default questions range
+    if (index < defaultQuestionCount) {
+      return res.status(403).json({ error: 'Cannot delete default questions' });
+    }
+    
+    // Calculate the index within user's custom questions
+    const customIndex = index - defaultQuestionCount;
+    const userQuestions = user.customQuestions.get(topic) || [];
+    
+    if (customIndex < 0 || customIndex >= userQuestions.length) {
       return res.status(404).json({ error: 'Question not found' });
     }
     
-    // Remove the question
-    flashcardsData[topic].splice(index, 1);
-    
-    // Write updated data back to file
-    await fs.writeFile(
-      path.join(__dirname, 'flashcards.json'), 
-      JSON.stringify(flashcardsData, null, 2)
-    );
+    // Remove the question from user's custom questions
+    userQuestions.splice(customIndex, 1);
+    user.customQuestions.set(topic, userQuestions);
+    await user.save();
     
     res.json({ success: true, message: 'Question deleted successfully' });
   } catch (error) {
@@ -248,5 +337,9 @@ app.listen(PORT, () => {
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
     console.log('⚠️  Warning: Google OAuth credentials not found in .env file. Authentication will not work.');
     console.log('   Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file.');
+  }
+  if (!process.env.MONGODB_URI) {
+    console.log('⚠️  Warning: MONGODB_URI not found in .env file. Using default: mongodb://localhost:27017/studybuddy');
+    console.log('   For production, set MONGODB_URI in your .env file.');
   }
 });
