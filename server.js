@@ -6,6 +6,7 @@ const session = require('express-session');
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const mongoose = require('mongoose');
+const nodemailer = require('nodemailer');
 require('dotenv').config();
 const CONFIG = require('./config');
 
@@ -46,10 +47,107 @@ const userSchema = new mongoose.Schema({
     },
     default: {}
   },
-  isInitialized: { type: Boolean, default: false }
+  isInitialized: { type: Boolean, default: false },
+  invitedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  inviteCode: { type: String, default: null }
 }, { timestamps: true });
 
 const User = mongoose.model('User', userSchema);
+
+// Invite Schema
+const inviteSchema = new mongoose.Schema({
+  code: { type: String, required: true, unique: true },
+  inviterId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  email: { type: String, default: null },
+  status: { 
+    type: String, 
+    enum: ['pending', 'accepted', 'expired'], 
+    default: 'pending' 
+  },
+  acceptedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  acceptedAt: { type: Date, default: null },
+  expiresAt: { type: Date, required: true }
+}, { timestamps: true });
+
+const Invite = mongoose.model('Invite', inviteSchema);
+
+// Helper function to generate unique invite code
+function generateInviteCode() {
+  return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+}
+
+// Email configuration
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
+
+// Email template for invites
+function createInviteEmailTemplate(inviterName, inviteUrl) {
+  return {
+    subject: `${inviterName} invited you to StudyBuddy IB!`,
+    html: `
+      <div style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #FEFCF7; padding: 40px 20px;">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <img src="https://studybuddy.bbiswas.com/assets/images/studybuddy-logo.png" alt="StudyBuddy IB" style="max-height: 80px; width: auto;">
+        </div>
+        
+        <div style="background: white; border-radius: 16px; padding: 40px; box-shadow: 0 4px 16px rgba(59, 51, 38, 0.12); border: 1px solid #E6D7C3;">
+          <h1 style="color: #3A3326; text-align: center; margin-bottom: 20px; font-size: 28px; font-weight: 700;">You're Invited!</h1>
+          
+          <p style="color: #6B5B47; font-size: 18px; line-height: 1.6; text-align: center; margin-bottom: 30px;">
+            <strong>${inviterName}</strong> has invited you to join <strong>StudyBuddy IB</strong> - an AI-powered flashcard app for IB students.
+          </p>
+          
+          <div style="background: #F5F1E8; border-radius: 12px; padding: 25px; margin: 30px 0; border-left: 4px solid #9CAF88;">
+            <h3 style="color: #3A3326; margin-top: 0; margin-bottom: 15px;">Why StudyBuddy IB?</h3>
+            <ul style="color: #6B5B47; margin: 0; padding-left: 20px; line-height: 1.8;">
+              <li>AI-generated practice questions for all IB subjects</li>
+              <li>Track your progress across all your IB topics</li>
+              <li>Study with friends and compare performance</li>
+              <li>Access curated flashcards for the Indian IB curriculum</li>
+            </ul>
+          </div>
+          
+          <div style="text-align: center; margin: 40px 0;">
+            <a href="${inviteUrl}" style="background: linear-gradient(135deg, #8B7355 0%, #A0956B 100%); color: white; text-decoration: none; padding: 16px 32px; border-radius: 8px; font-size: 18px; font-weight: 600; display: inline-block; box-shadow: 0 4px 16px rgba(59, 51, 38, 0.12);">
+              Accept Invitation & Start Learning
+            </a>
+          </div>
+          
+          <p style="color: #8B8274; font-size: 14px; text-align: center; margin-top: 30px;">
+            This invitation expires in 7 days. If the button doesn't work, copy and paste this link:<br>
+            <span style="background: #F8F5F0; padding: 8px; border-radius: 4px; font-family: monospace; word-break: break-all;">${inviteUrl}</span>
+          </p>
+        </div>
+        
+        <p style="color: #A0956B; font-size: 12px; text-align: center; margin-top: 30px;">
+          StudyBuddy IB - Ace your IB exams with AI-powered learning
+        </p>
+      </div>
+    `,
+    text: `
+${inviterName} has invited you to join StudyBuddy IB!
+
+StudyBuddy IB is an AI-powered flashcard app for IB students.
+
+Features:
+- AI-generated practice questions for all IB subjects
+- Track your progress across all your IB topics
+- Study with friends and compare performance
+- Access curated flashcards for the Indian IB curriculum
+
+Accept your invitation: ${inviteUrl}
+
+This invitation expires in 7 days.
+
+StudyBuddy IB - Ace your IB exams with AI-powered learning
+    `
+  };
+}
 
 // Helper function to load default flashcards
 async function loadDefaultFlashcards() {
@@ -496,6 +594,167 @@ app.post('/api/generate-question', requireAuth, async (req, res) => {
   }
 });
 
+// Invite API Endpoints
+
+// Create an invite link
+app.post('/api/invites/create', requireAuth, async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    // Generate unique invite code
+    let inviteCode;
+    let isUnique = false;
+    
+    while (!isUnique) {
+      inviteCode = generateInviteCode();
+      const existing = await Invite.findOne({ code: inviteCode });
+      if (!existing) isUnique = true;
+    }
+    
+    // Create invite with 7-day expiration
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+    
+    const invite = new Invite({
+      code: inviteCode,
+      inviterId: req.user._id,
+      email: email || null,
+      expiresAt: expiresAt
+    });
+    
+    await invite.save();
+    
+    // Generate invite URL
+    const baseUrl = process.env.NODE_ENV === 'production' 
+      ? 'https://studybuddy.bbiswas.com' 
+      : `http://localhost:${PORT}`;
+    const inviteUrl = `${baseUrl}?invite=${inviteCode}`;
+    
+    // Send email if email address is provided and email is configured
+    let emailSent = false;
+    if (email && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+      try {
+        const emailTemplate = createInviteEmailTemplate(req.user.name, inviteUrl);
+        
+        await transporter.sendMail({
+          from: `"StudyBuddy IB" <${process.env.EMAIL_USER}>`,
+          to: email,
+          subject: emailTemplate.subject,
+          html: emailTemplate.html,
+          text: emailTemplate.text
+        });
+        
+        emailSent = true;
+        console.log(`Invite email sent to ${email}`);
+      } catch (emailError) {
+        console.error('Error sending invite email:', emailError);
+      }
+    }
+    
+    res.json({
+      success: true,
+      inviteCode: inviteCode,
+      inviteUrl: inviteUrl,
+      expiresAt: expiresAt,
+      emailSent: emailSent
+    });
+  } catch (error) {
+    console.error('Error creating invite:', error);
+    res.status(500).json({ error: 'Failed to create invite' });
+  }
+});
+
+// Get user's invite history
+app.get('/api/invites/history', requireAuth, async (req, res) => {
+  try {
+    const invites = await Invite.find({ inviterId: req.user._id })
+      .populate('acceptedBy', 'name email photo')
+      .sort({ createdAt: -1 });
+    
+    res.json(invites);
+  } catch (error) {
+    console.error('Error fetching invite history:', error);
+    res.status(500).json({ error: 'Failed to fetch invite history' });
+  }
+});
+
+// Validate an invite code
+app.get('/api/invites/validate/:code', async (req, res) => {
+  try {
+    const { code } = req.params;
+    
+    const invite = await Invite.findOne({ code: code })
+      .populate('inviterId', 'name email photo');
+    
+    if (!invite) {
+      return res.status(404).json({ error: 'Invalid invite code' });
+    }
+    
+    if (invite.status !== 'pending') {
+      return res.status(400).json({ error: 'Invite already used' });
+    }
+    
+    if (new Date() > invite.expiresAt) {
+      invite.status = 'expired';
+      await invite.save();
+      return res.status(400).json({ error: 'Invite has expired' });
+    }
+    
+    res.json({
+      valid: true,
+      inviter: invite.inviterId,
+      code: invite.code
+    });
+  } catch (error) {
+    console.error('Error validating invite:', error);
+    res.status(500).json({ error: 'Failed to validate invite' });
+  }
+});
+
+// Accept an invite (called after user signs up)
+app.post('/api/invites/accept', requireAuth, async (req, res) => {
+  try {
+    const { inviteCode } = req.body;
+    
+    if (!inviteCode) {
+      return res.json({ success: true, message: 'No invite code provided' });
+    }
+    
+    const invite = await Invite.findOne({ code: inviteCode, status: 'pending' });
+    
+    if (!invite) {
+      return res.status(404).json({ error: 'Invalid or expired invite' });
+    }
+    
+    if (new Date() > invite.expiresAt) {
+      invite.status = 'expired';
+      await invite.save();
+      return res.status(400).json({ error: 'Invite has expired' });
+    }
+    
+    // Update invite status
+    invite.status = 'accepted';
+    invite.acceptedBy = req.user._id;
+    invite.acceptedAt = new Date();
+    await invite.save();
+    
+    // Update user's invitedBy field
+    const user = await User.findById(req.user._id);
+    user.invitedBy = invite.inviterId;
+    user.inviteCode = inviteCode;
+    await user.save();
+    
+    res.json({ 
+      success: true, 
+      message: 'Invite accepted successfully',
+      inviter: invite.inviterId 
+    });
+  } catch (error) {
+    console.error('Error accepting invite:', error);
+    res.status(500).json({ error: 'Failed to accept invite' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
   console.log('Open index.html in your browser to use the app');
@@ -509,5 +768,9 @@ app.listen(PORT, () => {
   if (!process.env.MONGODB_URI) {
     console.log('⚠️  Warning: MONGODB_URI not found in .env file. Using default: mongodb://localhost:27017/studybuddy');
     console.log('   For production, set MONGODB_URI in your .env file.');
+  }
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    console.log('⚠️  Warning: EMAIL_USER and EMAIL_PASS not found in .env file. Invite emails will not be sent.');
+    console.log('   Set EMAIL_USER (Gmail address) and EMAIL_PASS (app password) to enable email invites.');
   }
 });
