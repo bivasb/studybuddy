@@ -1,4 +1,16 @@
-# StudyBuddy IB - Interactive Flashcards App
+# StudyBuddy IB
+
+**Practice IB Business Management with interactive flashcards and AI-generated questions.**
+
+For ib students and education developers.
+
+## How it works
+
+```text
+Choose topic → practice MCQs → review hints
+```
+
+> Independent study aid; generated questions require review.
 
 An interactive flashcard quiz application designed for IB Business Management exam preparation with AI-powered question generation.
 
@@ -211,3 +223,7 @@ Feel free to add more topics and questions to help fellow IB students!
 ## License
 
 MIT
+
+---
+
+Explore more AI and engineering projects on [Bibhash Biswas's GitHub profile](https://github.com/bivasb).
